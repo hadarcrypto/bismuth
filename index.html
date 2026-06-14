@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bismuth</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0a;
+  --bg2:#111111;
+  --bg3:#1a1a1a;
+  --border:#2a2a2a;
+  --border2:#333;
+  --text:#f0f0f0;
+  --text2:#888;
+  --text3:#555;
+  --green:#1D9E75;
+  --green2:#0f6e56;
+  --red:#e24b4a;
+  --blue:#378add;
+  --purple:#7f77dd;
+  --amber:#ef9f27;
+}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;font-size:14px}
+a{color:inherit;text-decoration:none}
+
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,10,10,0.92);backdrop-filter:blur(12px);border-bottom:0.5px solid var(--border)}
+.navbar-inner{max-width:960px;margin:0 auto;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:13px;font-weight:500;letter-spacing:0.12em;color:var(--text2);text-transform:uppercase}
+.nav-tabs{display:flex;gap:2px;background:var(--bg3);border-radius:8px;padding:3px}
+.nav-tab{padding:6px 20px;border-radius:6px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;border:none;background:none;transition:all 0.15s}
+.nav-tab:hover{color:var(--text)}
+.nav-tab.active{background:var(--bg2);color:var(--text);border:0.5px solid var(--border2)}
+.net-worth{text-align:right}
+.nw-label{font-size:10px;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase}
+.nw-val{font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
+.nw-val.pos{color:var(--green)}
+.nw-val.neg{color:var(--red)}
+
+/* MAIN */
+.main{max-width:960px;margin:0 auto;padding:80px 24px 48px}
+
+/* METRICS ROW */
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.metric-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:10px;padding:16px}
+.mc-label{font-size:10px;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px}
+.mc-val{font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}
+.mc-val.pos{color:var(--green)}
+.mc-val.neg{color:var(--red)}
+.mc-val.blue{color:var(--blue)}
+.mc-sub{font-size:11px;color:var(--text3);margin-top:3px}
+
+/* CHARTS */
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+.chart-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:10px;padding:20px}
+.chart-title{font-size:10px;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bar-label{font-size:12px;color:var(--text2);width:90px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{flex:1;height:3px;background:var(--border2);border-radius:2px;overflow:hidden}
+.bar-fill{height:100%;border-radius:2px;transition:width 0.5s ease}
+.bar-amt{font-size:12px;font-weight:500;color:var(--text);width:72px;text-align:right;flex-shrink:0;font-variant-numeric:tabular-nums}
+.donut-wrap{display:flex;align-items:center;gap:20px}
+.legend-item{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.legend-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.legend-name{font-size:12px;color:var(--text2)}
+.legend-pct{font-size:12px;font-weight:500;color:var(--text);margin-left:auto}
+.legend-list{flex:1}
+
+/* SECTION */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.section-label{font-size:10px;color:var(--text3);letter-spacing:0.12em;text-transform:uppercase}
+.add-btn{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2);background:var(--bg3);border:0.5px solid var(--border2);border-radius:6px;padding:5px 12px;cursor:pointer;transition:all 0.15s;letter-spacing:0.04em}
+.add-btn:hover{color:var(--text);border-color:var(--text3)}
+.items-grid{display:grid;gap:6px;margin-bottom:28px}
+.item-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:10px;overflow:hidden}
+.item-header{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;transition:background 0.1s}
+.item-header:hover{background:var(--bg3)}
+.item-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+.item-info{flex:1;min-width:0}
+.item-name{font-size:14px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-cat{font-size:11px;color:var(--text3);margin-top:1px}
+.item-right{text-align:right;flex-shrink:0}
+.item-val{font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+.item-val.pos{color:var(--green)}
+.item-val.neg{color:var(--red)}
+.item-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.item-chevron{font-size:14px;color:var(--text3);margin-left:4px;flex-shrink:0;transition:transform 0.2s}
+.item-details{border-top:0.5px solid var(--border);padding:14px 16px;display:none;grid-template-columns:1fr 1fr;gap:6px 20px}
+.item-details.open{display:grid}
+.det-key{font-size:12px;color:var(--text3)}
+.det-val{font-size:12px;color:var(--text);font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+.item-actions{grid-column:1/-1;display:flex;gap:6px;margin-top:6px}
+.act-btn{font-size:11px;color:var(--text2);background:var(--bg3);border:0.5px solid var(--border2);border-radius:6px;padding:5px 12px;cursor:pointer;transition:all 0.15s}
+.act-btn:hover{color:var(--text)}
+.act-btn.del{color:#a32d2d;border-color:#3a1515}
+.act-btn.del:hover{color:var(--red)}
+.empty-state{font-size:13px;color:var(--text3);padding:12px 0}
+
+/* CASHFLOW */
+.cf-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px}
+.cf-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:10px;padding:20px}
+.cf-total{font-size:24px;font-weight:500;font-variant-numeric:tabular-nums;margin-bottom:4px}
+.cf-total.pos{color:var(--green)}
+.cf-total.neg{color:var(--red)}
+.cf-total.neutral{color:var(--text)}
+.cf-label{font-size:10px;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase}
+.divider{height:0.5px;background:var(--border);margin:16px 0}
+.timeline{display:grid;gap:6px}
+.tl-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg3);border-radius:8px}
+.tl-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.tl-name{flex:1;font-size:13px;color:var(--text)}
+.tl-freq{font-size:11px;color:var(--text3)}
+.tl-amt{font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--bg2);border:0.5px solid var(--border2);border-radius:14px;padding:28px;width:460px;max-width:100%;max-height:90vh;overflow-y:auto}
+.modal-title{font-size:16px;font-weight:500;color:var(--text);margin-bottom:20px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:10px;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;background:var(--bg3);border:0.5px solid var(--border2);border-radius:8px;padding:9px 12px;font-size:13px;color:var(--text);font-family:inherit;outline:none;transition:border-color 0.15s}
+.field input:focus,.field select,.field textarea:focus{border-color:var(--text3)}
+.field select option{background:var(--bg2)}
+.field textarea{resize:vertical;min-height:64px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dyn-section{border-top:0.5px solid var(--border);padding-top:14px;margin-top:4px}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+.btn-cancel{background:none;border:0.5px solid var(--border2);border-radius:8px;padding:9px 18px;font-size:13px;color:var(--text2);cursor:pointer;font-family:inherit;transition:all 0.15s}
+.btn-cancel:hover{color:var(--text)}
+.btn-save{background:var(--text);border:none;border-radius:8px;padding:9px 18px;font-size:13px;color:var(--bg);cursor:pointer;font-family:inherit;font-weight:500;transition:opacity 0.15s}
+.btn-save:hover{opacity:0.85}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <div class="brand">Bismuth</div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('assets')">Активи</button>
+      <button class="nav-tab" onclick="switchTab('liabilities')">Пасиви</button>
+      <button class="nav-tab" onclick="switchTab('cashflow')">Кешфлоу</button>
+    </div>
+    <div class="net-worth">
+      <div class="nw-label">Чистий капітал</div>
+      <div class="nw-val" id="navNetWorth">$0</div>
+    </div>
+  </div>
+</nav>
+
+<main class="main">
+
+  <!-- ASSETS TAB -->
+  <div id="tab-assets">
+    <div class="metrics">
+      <div class="metric-card">
+        <div class="mc-label">Загальні активи</div>
+        <div class="mc-val pos" id="totalAssets">$0</div>
+        <div class="mc-sub" id="assetCount">0 позицій</div>
+      </div>
+      <div class="metric-card">
+        <div class="mc-label">Нерухомість</div>
+        <div class="mc-val" id="reTotal">$0</div>
+        <div class="mc-sub" id="reCount">0 об'єктів</div>
+      </div>
+      <div class="metric-card">
+        <div class="mc-label">Готівка</div>
+        <div class="mc-val blue" id="cashTotal">$0</div>
+        <div class="mc-sub">Ліквідність</div>
+      </div>
+      <div class="metric-card">
+        <div class="mc-label">Чистий капітал</div>
+        <div class="mc-val" id="netWorthMetric">$0</div>
+        <div class="mc-sub">Активи − Пасиви</div>
+      </div>
+    </div>
+
+    <div class="charts">
+      <div class="chart-card">
+        <div class="chart-title">Структура активів</div>
+        <div id="barsContainer"><div class="empty-state">Додайте активи</div></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Розподіл</div>
+        <div class="donut-wrap">
+          <canvas id="donut" width="100" height="100"></canvas>
+          <div class="legend-list" id="donutLegend"><div class="empty-state">Немає даних</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <div class="section-label">Майно та активи</div>
+      <button class="add-btn" onclick="openModal('asset')"><i class="ti ti-plus"></i> Додати актив</button>
+    </div>
+    <div class="items-grid" id="assetGrid"><div class="empty-state">Немає активів</div></div>
+  </div>
+
+  <!-- LIABILITIES TAB -->
+  <div id="tab-liabilities" style="display:none">
+    <div class="metrics">
+      <div class="metric-card">
+        <div class="mc-label">Загальні пасиви</div>
+        <div class="mc-val neg" id="totalLiab">$0</div>
+        <div class="mc-sub" id="liabCount">0 позицій</div>
+      </div>
+      <div class="metric-card">
+        <div class="mc-label">Кредити банків</div>
+        <div class="mc-val neg" id="bankLiab">$0</div>
+        <div class="mc-sub" id="bankCount">0 кредитів</div>
+      </div>
+      <div class="metric-card">
+        <div class="mc-label">Приватні борги</div>
+        <div class="mc-val neg" id="privLiab">$0</div>
+        <div class="mc-sub" id="privCount">0 боргів</div>
+      </div>
+      <div class="metric-card">
+        <div class="mc-label">Щомісячні платежі</div>
+        <div class="mc-val neg" id="monthlyPayments">$0</div>
+        <div class="mc-sub">Обслуговування боргу</div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <div class="section-label">Борги та зобов'язання</div>
+      <button class="add-btn" onclick="openModal('liability')"><i class="ti ti-plus"></i> Додати пасив</button>
+    </div>
+    <div class="items-grid" id="liabGrid"><div class="empty-state">Немає пасивів</div></div>
+  </div>
+
+  <!-- CASHFLOW TAB -->
+  <div id="tab-cashflow" style="display:none">
+    <div class="metrics">
+      <div class="metric-card">
+        <div class="mc-label">Місячний дохід</div>
+        <div class="mc-val pos" id="cfIncome">$0</div>
+        <div class="mc-sub" id="cfIncomeCount">0 джерел</div>
+      </div>
+      <div class="metric-card">
+        <div class="mc-label">Місячні витрати</div>
+        <div class="mc-val neg" id="cfExpense">$0</div>
+        <div class="mc-sub" id="cfExpenseCount">0 статей</div>
+      </div>
+      <div class="metric-card">
+        <div class="mc-label">Чистий кешфлоу</div>
+        <div class="mc-val" id="cfNet">$0</div>
+        <div class="mc-sub">Дохід − Витрати</div>
+      </div>
+      <div class="metric-card">
+        <div class="mc-label">Річний профіцит</div>
+        <div class="mc-val" id="cfAnnual">$0</div>
+        <div class="mc-sub">Прогноз</div>
+      </div>
+    </div>
+
+    <div class="cf-grid">
+      <div class="cf-card">
+        <div class="cf-label">Доходи</div>
+        <div class="cf-total pos" id="cfIncomeCard">$0</div>
+        <div class="divider"></div>
+        <div class="section-header">
+          <div class="section-label">Джерела</div>
+          <button class="add-btn" onclick="openModal('income')"><i class="ti ti-plus"></i> Додати</button>
+        </div>
+        <div class="timeline" id="incomeList"><div class="empty-state">Немає доходів</div></div>
+      </div>
+      <div class="cf-card">
+        <div class="cf-label">Витрати</div>
+        <div class="cf-total neg" id="cfExpenseCard">$0</div>
+        <div class="divider"></div>
+        <div class="section-header">
+          <div class="section-label">Статті</div>
+          <button class="add-btn" onclick="openModal('expense')"><i class="ti ti-plus"></i> Додати</button>
+        </div>
+        <div class="timeline" id="expenseList"><div class="empty-state">Немає витрат</div></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <div class="modal-title" id="modalTitle">Додати</div>
+    <div id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Скасувати</button>
+      <button class="btn-save" onclick="saveItem()">Зберегти</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CATS={
+  'real-estate':{label:'Нерухомість',icon:'ti-building',color:'#1D9E75'},
+  'vehicle':{label:'Транспорт',icon:'ti-car',color:'#378add'},
+  'cash':{label:'Готівка',icon:'ti-cash',color:'#639922'},
+  'business':{label:'Бізнес',icon:'ti-briefcase',color:'#7f77dd'},
+  'crypto':{label:'Крипто',icon:'ti-currency-bitcoin',color:'#ef9f27'},
+  'other-asset':{label:'Інше',icon:'ti-box',color:'#888'},
+  'bank-loan':{label:'Банк кредит',icon:'ti-building-bank',color:'#e24b4a'},
+  'private-debt':{label:'Приватний борг',icon:'ti-user',color:'#e24b4a'},
+  'other-liab':{label:'Інше зобов\'язання',icon:'ti-alert-circle',color:'#e24b4a'},
+};
+
+const DYN={
+  'real-estate':[
+    {id:'location',label:'Адреса / місто'},
+    {id:'area',label:'Площа (м²)'},
+    {id:'bought',label:'Ціна купівлі ($)'},
+    {id:'repair',label:'Вартість ремонту ($)'},
+    {id:'zheka',label:'ЖЕК / управляюча компанія'},
+    {id:'year',label:'Рік будівлі'},
+    {id:'mortgage',label:'Іпотека (залишок $)'},
+    {id:'rent',label:'Оренда якщо здається ($/міс)'},
+    {id:'notes',label:'Нотатки',type:'textarea'},
+  ],
+  'vehicle':[
+    {id:'model',label:'Марка / модель'},
+    {id:'year',label:'Рік випуску'},
+    {id:'mileage',label:'Пробіг (км)'},
+    {id:'bought',label:'Ціна купівлі ($)'},
+    {id:'plate',label:'Держ. номер'},
+    {id:'insurance',label:'Страховка ($/рік)'},
+    {id:'notes',label:'Нотатки',type:'textarea'},
+  ],
+  'cash':[
+    {id:'where',label:'Де зберігається (банк / готівка)'},
+    {id:'currency',label:'Валюта'},
+    {id:'rate',label:'% ставка (якщо депозит)'},
+    {id:'expiry',label:'Дата закінчення депозиту'},
+    {id:'notes',label:'Нотатки',type:'textarea'},
+  ],
+  'business':[
+    {id:'role',label:'Частка / роль'},
+    {id:'revenue',label:'Місячний дохід ($)'},
+    {id:'valuation',label:'Оцінка бізнесу ($)'},
+    {id:'notes',label:'Нотатки',type:'textarea'},
+  ],
+  'crypto':[
+    {id:'coin',label:'Монета / токен'},
+    {id:'amount',label:'Кількість'},
+    {id:'wallet',label:'Гаманець / біржа'},
+    {id:'bought_price',label:'Ціна купівлі ($)'},
+    {id:'notes',label:'Нотатки',type:'textarea'},
+  ],
+  'other-asset':[
+    {id:'notes',label:'Нотатки',type:'textarea'},
+  ],
+  'bank-loan':[
+    {id:'bank',label:'Банк'},
+    {id:'rate',label:'Відсоткова ставка (%)'},
+    {id:'monthly',label:'Щомісячний платіж ($)'},
+    {id:'due',label:'Дата погашення'},
+    {id:'purpose',label:'Мета кредиту'},
+    {id:'notes',label:'Нотатки',type:'textarea'},
+  ],
+  'private-debt':[
+    {id:'creditor',label:'Кредитор (ім\'я)'},
+    {id:'monthly',label:'Щомісячний платіж ($)'},
+    {id:'due',label:'Дата повернення'},
+    {id:'notes',label:'Нотатки',type:'textarea'},
+  ],
+  'other-liab':[
+    {id:'monthly',label:'Щомісячний платіж ($)'},
+    {id:'notes',label:'Нотатки',type:'textarea'},
+  ],
+};
+
+let items=JSON.parse(localStorage.getItem('hx_items')||'[]');
+let cashflows=JSON.parse(localStorage.getItem('hx_cf')||'[]');
+let modalMode='asset';
+let editId=null;
+let currentTab='assets';
+
+function save(){
+  localStorage.setItem('hx_items',JSON.stringify(items));
+  localStorage.setItem('hx_cf',JSON.stringify(cashflows));
+}
+
+function fmt(n,decimals=0){
+  const abs=Math.abs(n);
+  if(abs>=1000000) return '$'+(n/1000000).toFixed(2)+'M';
+  if(abs>=1000) return '$'+n.toLocaleString('uk-UA',{maximumFractionDigits:decimals});
+  return '$'+n.toFixed(decimals);
+}
+
+function switchTab(tab){
+  currentTab=tab;
+  ['assets','liabilities','cashflow'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display=t===tab?'block':'none';
+    document.querySelectorAll('.nav-tab')[['assets','liabilities','cashflow'].indexOf(t)].classList.toggle('active',t===tab);
+  });
+  render();
+}
+
+function openModal(mode,id=null){
+  modalMode=mode;
+  editId=id;
+  const titles={asset:'Додати актив',liability:'Додати пасив',income:'Додати дохід',expense:'Додати витрату'};
+  document.getElementById('modalTitle').textContent=id!==null?'Редагувати':titles[mode];
+  buildModalBody(mode,id);
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+  editId=null;
+}
+
+function buildModalBody(mode,id){
+  const item=id!==null?[...items,...cashflows].find(i=>i.id===id):null;
+  if(mode==='income'||mode==='expense'){
+    document.getElementById('modalBody').innerHTML=`
+      <div class="field"><label>Назва</label><input id="mName" value="${item?item.name:''}" placeholder="Трейдинг, зарплата..."></div>
+      <div class="field-row">
+        <div class="field"><label>Сума ($/міс)</label><input type="number" id="mVal" value="${item?item.value:''}" placeholder="500"></div>
+        <div class="field"><label>Частота</label><select id="mFreq">
+          <option value="monthly" ${item&&item.freq==='monthly'?'selected':''}>Щомісяця</option>
+          <option value="weekly" ${item&&item.freq==='weekly'?'selected':''}>Щотижня</option>
+          <option value="yearly" ${item&&item.freq==='yearly'?'selected':''}>Щороку</option>
+          <option value="onetime" ${item&&item.freq==='onetime'?'selected':''}>Разово</option>
+        </select></div>
+      </div>
+      <div class="field"><label>Нотатки</label><textarea id="mNotes">${item?item.notes||'':''}</textarea></div>`;
+    return;
+  }
+  const assetCats=`<option value="real-estate">Нерухомість</option><option value="vehicle">Транспорт</option><option value="cash">Готівка / Депозит</option><option value="business">Бізнес</option><option value="crypto">Крипто</option><option value="other-asset">Інше</option>`;
+  const liabCats=`<option value="bank-loan">Банк кредит</option><option value="private-debt">Приватний борг</option><option value="other-liab">Інше</option>`;
+  const defCat=item?item.cat:(mode==='asset'?'real-estate':'bank-loan');
+  document.getElementById('modalBody').innerHTML=`
+    <div class="field"><label>Категорія</label>
+      <select id="mCat" onchange="updateDynFields()">${mode==='asset'?assetCats:liabCats}</select>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Назва</label><input id="mName" value="${item?item.name:''}" placeholder="Квартира Ужгород"></div>
+      <div class="field"><label>Вартість ($)</label><input type="number" id="mVal" value="${item?item.value:''}" placeholder="50000"></div>
+    </div>
+    <div class="dyn-section" id="dynFields"></div>`;
+  document.getElementById('mCat').value=defCat;
+  updateDynFields(item);
+}
+
+function updateDynFields(item=null){
+  const cat=document.getElementById('mCat')?.value;
+  if(!cat) return;
+  const fields=DYN[cat]||[];
+  document.getElementById('dynFields').innerHTML=fields.map(f=>`
+    <div class="field">
+      <label>${f.label}</label>
+      ${f.type==='textarea'
+        ?`<textarea id="dyn_${f.id}">${item&&item.extra&&item.extra[f.id]?item.extra[f.id]:''}</textarea>`
+        :`<input type="text" id="dyn_${f.id}" value="${item&&item.extra&&item.extra[f.id]?item.extra[f.id]:''}" placeholder="${f.label}">`}
+    </div>`).join('');
+}
+
+function saveItem(){
+  const name=document.getElementById('mName')?.value?.trim();
+  const val=parseFloat(document.getElementById('mVal')?.value)||0;
+  if(!name) return;
+  if(modalMode==='income'||modalMode==='expense'){
+    const freq=document.getElementById('mFreq')?.value||'monthly';
+    const notes=document.getElementById('mNotes')?.value||'';
+    const obj={id:editId||Date.now(),mode:modalMode,name,value:val,freq,notes};
+    if(editId!==null) cashflows=cashflows.map(i=>i.id===editId?obj:i);
+    else cashflows.push(obj);
+  } else {
+    const cat=document.getElementById('mCat')?.value||'other-asset';
+    const fields=DYN[cat]||[];
+    const extra={};
+    fields.forEach(f=>{const el=document.getElementById('dyn_'+f.id);if(el&&el.value.trim())extra[f.id]=el.value.trim();});
+    const monthlyPayment=parseFloat(extra.monthly)||0;
+    const obj={id:editId||Date.now(),mode:modalMode,cat,name,value:val,extra,monthlyPayment};
+    if(editId!==null) items=items.map(i=>i.id===editId?obj:i);
+    else items.push(obj);
+  }
+  save();
+  closeModal();
+  render();
+}
+
+function deleteItem(id,type){
+  if(type==='cf') cashflows=cashflows.filter(i=>i.id!==id);
+  else items=items.filter(i=>i.id!==id);
+  save();
+  render();
+}
+
+function toggleDet(id){
+  const el=document.getElementById('det_'+id);
+  const ic=document.getElementById('ic_'+id);
+  if(!el) return;
+  const open=el.classList.toggle('open');
+  if(ic) ic.style.transform=open?'rotate(180deg)':'';
+}
+
+function renderItemCard(item){
+  const info=CATS[item.cat]||CATS['other-asset'];
+  const isLiab=item.mode==='liability';
+  const fields=(DYN[item.cat]||[]).filter(f=>item.extra&&item.extra[f.id]);
+  const detRows=fields.map(f=>`<div class="det-key">${f.label}</div><div class="det-val">${item.extra[f.id]}</div>`).join('');
+  return `<div class="item-card">
+    <div class="item-header" onclick="toggleDet(${item.id})">
+      <div class="item-icon" style="background:${info.color}22;color:${info.color}"><i class="ti ${info.icon}"></i></div>
+      <div class="item-info">
+        <div class="item-name">${item.name}</div>
+        <div class="item-cat">${info.label}</div>
+      </div>
+      <div class="item-right">
+        <div class="item-val ${isLiab?'neg':'pos'}">${isLiab?'−':''}${fmt(item.value)}</div>
+        ${item.monthlyPayment?`<div class="item-sub">${fmt(item.monthlyPayment)}/міс</div>`:''}
+      </div>
+      <i class="ti ti-chevron-down item-chevron" id="ic_${item.id}"></i>
+    </div>
+    ${detRows?`<div class="item-details" id="det_${item.id}">
+      ${detRows}
+      <div class="item-actions">
+        <button class="act-btn" onclick="openModal('${item.mode}',${item.id})"><i class="ti ti-edit"></i> Редагувати</button>
+        <button class="act-btn del" onclick="deleteItem(${item.id},'item')"><i class="ti ti-trash"></i> Видалити</button>
+      </div>
+    </div>`:`<div class="item-details" id="det_${item.id}">
+      <div class="item-actions">
+        <button class="act-btn" onclick="openModal('${item.mode}',${item.id})"><i class="ti ti-edit"></i> Редагувати</button>
+        <button class="act-btn del" onclick="deleteItem(${item.id},'item')"><i class="ti ti-trash"></i> Видалити</button>
+      </div>
+    </div>`}
+  </div>`;
+}
+
+function renderCfItem(item){
+  const freqLabel={monthly:'щомісяця',weekly:'щотижня',yearly:'щороку',onetime:'разово'};
+  const col=item.mode==='income'?'var(--green)':'var(--red)';
+  return `<div class="tl-item">
+    <div class="tl-dot" style="background:${col}"></div>
+    <div class="tl-name">${item.name}</div>
+    <div class="tl-freq">${freqLabel[item.freq]||item.freq}</div>
+    <div class="tl-amt" style="color:${col}">${item.mode==='expense'?'−':''}${fmt(item.value)}</div>
+    <button class="act-btn" style="margin-left:8px" onclick="openModal('${item.mode}',${item.id})"><i class="ti ti-edit"></i></button>
+    <button class="act-btn del" onclick="deleteItem(${item.id},'cf')"><i class="ti ti-trash"></i></button>
+  </div>`;
+}
+
+function renderBars(assets,totalA){
+  const groups={};
+  assets.forEach(a=>{if(!groups[a.cat])groups[a.cat]=0;groups[a.cat]+=a.value;});
+  const sorted=Object.entries(groups).sort((a,b)=>b[1]-a[1]);
+  const max=sorted[0]?sorted[0][1]:1;
+  const c=document.getElementById('barsContainer');
+  if(!sorted.length){c.innerHTML='<div class="empty-state">Додайте активи</div>';return;}
+  c.innerHTML=sorted.map(([cat,val])=>{
+    const info=CATS[cat]||CATS['other-asset'];
+    return `<div class="bar-row">
+      <div class="bar-label">${info.label}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(val/max*100)}%;background:${info.color}"></div></div>
+      <div class="bar-amt">${fmt(val)}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderDonut(totalA,totalL){
+  const canvas=document.getElementById('donut');
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,100,100);
+  const total=totalA+totalL||1;
+  const segs=[
+    {val:totalA,color:'#1D9E75',label:'Активи'},
+    {val:totalL,color:'#e24b4a',label:'Пасиви'},
+  ];
+  let ang=-Math.PI/2;
+  segs.forEach(s=>{
+    const sw=s.val/total*2*Math.PI;
+    if(sw<=0) return;
+    ctx.beginPath();ctx.moveTo(50,50);
+    ctx.arc(50,50,42,ang,ang+sw);
+    ctx.closePath();ctx.fillStyle=s.color;ctx.fill();
+    ang+=sw;
+  });
+  ctx.beginPath();ctx.arc(50,50,26,0,2*Math.PI);
+  ctx.fillStyle='#111111';ctx.fill();
+  document.getElementById('donutLegend').innerHTML=segs.map(s=>`
+    <div class="legend-item">
+      <div class="legend-dot" style="background:${s.color}"></div>
+      <div class="legend-name">${s.label}</div>
+      <div class="legend-pct">${Math.round(s.val/total*100)}%</div>
+    </div>`).join('');
+}
+
+function render(){
+  const assets=items.filter(i=>i.mode==='asset');
+  const liabs=items.filter(i=>i.mode==='liability');
+  const income=cashflows.filter(i=>i.mode==='income');
+  const expense=cashflows.filter(i=>i.mode==='expense');
+
+  const totalA=assets.reduce((s,i)=>s+i.value,0);
+  const totalL=liabs.reduce((s,i)=>s+i.value,0);
+  const net=totalA-totalL;
+  const cash=assets.filter(i=>i.cat==='cash').reduce((s,i)=>s+i.value,0);
+  const re=assets.filter(i=>i.cat==='real-estate');
+  const reTotal=re.reduce((s,i)=>s+i.value,0);
+  const monthly=(p)=>p.freq==='monthly'?p.value:p.freq==='weekly'?p.value*4.33:p.freq==='yearly'?p.value/12:0;
+  const totalIncome=income.reduce((s,i)=>s+monthly(i),0);
+  const totalExpense=expense.reduce((s,i)=>s+monthly(i),0);
+  const totalLiabPayments=liabs.reduce((s,i)=>s+(i.monthlyPayment||0),0);
+  const cfNet=totalIncome-totalExpense;
+
+  const nwEl=document.getElementById('navNetWorth');
+  nwEl.textContent=fmt(net);
+  nwEl.className='nw-val '+(net>=0?'pos':'neg');
+
+  document.getElementById('totalAssets').textContent=fmt(totalA);
+  document.getElementById('assetCount').textContent=assets.length+' позицій';
+  document.getElementById('reTotal').textContent=fmt(reTotal);
+  document.getElementById('reCount').textContent=re.length+" об'єктів";
+  document.getElementById('cashTotal').textContent=fmt(cash);
+  const nwm=document.getElementById('netWorthMetric');
+  nwm.textContent=fmt(net);
+  nwm.className='mc-val '+(net>=0?'pos':'neg');
+
+  document.getElementById('totalLiab').textContent=fmt(totalL);
+  document.getElementById('liabCount').textContent=liabs.length+' позицій';
+  const bankL=liabs.filter(i=>i.cat==='bank-loan');
+  const privL=liabs.filter(i=>i.cat==='private-debt');
+  document.getElementById('bankLiab').textContent=fmt(bankL.reduce((s,i)=>s+i.value,0));
+  document.getElementById('bankCount').textContent=bankL.length+' кредитів';
+  document.getElementById('privLiab').textContent=fmt(privL.reduce((s,i)=>s+i.value,0));
+  document.getElementById('privCount').textContent=privL.length+' боргів';
+  document.getElementById('monthlyPayments').textContent=fmt(totalLiabPayments);
+
+  document.getElementById('cfIncome').textContent=fmt(totalIncome);
+  document.getElementById('cfIncomeCount').textContent=income.length+' джерел';
+  document.getElementById('cfExpense').textContent=fmt(totalExpense);
+  document.getElementById('cfExpenseCount').textContent=expense.length+' статей';
+  const cfNetEl=document.getElementById('cfNet');
+  cfNetEl.textContent=fmt(cfNet);
+  cfNetEl.className='mc-val '+(cfNet>=0?'pos':'neg');
+  const cfAnnEl=document.getElementById('cfAnnual');
+  cfAnnEl.textContent=fmt(cfNet*12);
+  cfAnnEl.className='mc-val '+(cfNet>=0?'pos':'neg');
+  document.getElementById('cfIncomeCard').textContent=fmt(totalIncome);
+  document.getElementById('cfExpenseCard').textContent=fmt(totalExpense);
+
+  renderBars(assets,totalA);
+  renderDonut(totalA,totalL);
+
+  const ag=document.getElementById('assetGrid');
+  ag.innerHTML=assets.length?assets.map(renderItemCard).join(''):'<div class="empty-state">Немає активів</div>';
+  const lg=document.getElementById('liabGrid');
+  lg.innerHTML=liabs.length?liabs.map(renderItemCard).join(''):'<div class="empty-state">Немає пасивів</div>';
+  const il=document.getElementById('incomeList');
+  il.innerHTML=income.length?income.map(renderCfItem).join(''):'<div class="empty-state">Немає доходів</div>';
+  const el=document.getElementById('expenseList');
+  el.innerHTML=expense.length?expense.map(renderCfItem).join(''):'<div class="empty-state">Немає витрат</div>';
+}
+
+document.getElementById('modalOverlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
+render();
+</script>
+</body>
+</html>
